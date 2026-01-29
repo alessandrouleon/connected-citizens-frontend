@@ -17,12 +17,21 @@ export const getNeighborhoodsFromCity = async (): Promise<Neighborhood[]> => {
 
     const res = await axios.get<{ elements: OverpassElement[] }>(
         "https://overpass-api.de/api/interpreter",
-        { params: { data: query } }
+        { params: { data: query }, timeout: 60000 }
     );
 
     return res.data.elements
-        .filter((el): el is OverpassElement & { tags: { name: string } } =>
-            Boolean(el.tags?.name)
+        .filter(
+            (
+                el
+            ): el is OverpassElement & {
+                tags: { name: string };
+                lat: number;
+                lon: number;
+            } =>
+                Boolean(el.tags?.name) &&
+                typeof el.lat === "number" &&
+                typeof el.lon === "number"
         )
         .map((el) => ({
             name: el.tags.name,
